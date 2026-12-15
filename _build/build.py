@@ -47,6 +47,10 @@ T = {
   rights='© 2026 DCO Group. Sva prava zadržana.',
   bg='11000 Beograd, Srbija', doboj='74000 Doboj, Republika Srpska, BiH',
   facts_title='Ukratko', vision='Vizija', home_label='DCO Group, početna strana',
+  m_div='Divizije', m_prod='Proizvodi', m_part='Partneri', all_div_l='Pogledajte celu grupaciju', top='Na vrh',
+  privacy='Politika privatnosti', social='Pratite nas', legal='Pravno',
+  ann='ReviewGate: recenzije za lokalne biznise preko NFC kartica i QR kodova', partners_l='Partneri',
+  scroll='Skrolujte',
  ),
  'en': dict(
   lang='en', other='sr', home='/en/index.html', prefix='/en',
@@ -59,6 +63,10 @@ T = {
   rights='© 2026 DCO Group. All rights reserved.',
   bg='11000 Belgrade, Serbia', doboj='74000 Doboj, Republika Srpska, BiH',
   facts_title='At a glance', vision='Vision', home_label='DCO Group, home page',
+  m_div='Divisions', m_prod='Products', m_part='Partners', all_div_l='See the whole group', top='Back to top',
+  privacy='Privacy policy', social='Follow us', legal='Legal',
+  ann='ReviewGate: reviews for local businesses through NFC cards and QR codes', partners_l='Partners',
+  scroll='Scroll',
  ),
 }
 
@@ -70,6 +78,7 @@ PAGES = {  # key -> (sr path, en path)
   'fmcg': ('/dco-fmcg.html', '/en/dco-fmcg.html'),
   'pharma': ('/dco-pharma.html', '/en/dco-pharma.html'),
   'contact': ('/kontakt.html', '/en/contact.html'),
+  'privacy': ('/privatnost.html', '/en/privacy.html'),
 }
 def url(key, L):
     p = PAGES[key][0 if L == 'sr' else 1]
@@ -340,6 +349,14 @@ CONTACT = {
    cities=[('Serbia','Belgrade','11000 Belgrade, Serbia'),('Bosnia and Herzegovina','Doboj','74000 Doboj, Republika Srpska, BiH')],
    ig_k='Instagram', ig_h='Follow every division.'),
 }
+FORM = {
+ 'sr': dict(h='Pošaljite poruku', note='Klikom na dugme otvara se vaš program za e-poštu sa popunjenom porukom, a vi je šaljete.',
+   name='Ime i prezime', mail='E-pošta', topic='Tema', msg='Poruka', send='Otvori poruku',
+   err='Popunite ime, ispravnu e-adresu i poruku.', ok='Poruka je otvorena u vašem programu za e-poštu. Pošaljite je odatle.'),
+ 'en': dict(h='Send a message', note='The button opens your email app with the message filled in, and you send it from there.',
+   name='Full name', mail='Email', topic='Topic', msg='Message', send='Open message',
+   err='Fill in your name, a valid email address and a message.', ok='The message is open in your email app. Send it from there.'),
+}
 IG = [('DCO Group','dco_group',None),('DCO.io','dco.io','io'),('DCO Visual Solutions','dco.visual','visual'),('DCO Real Estate','dco.realestate','re'),
       ('DCO FMCG','dco.fmcg','fmcg'),('DCO Pharma','dco.pharma','pharma'),('ReviewGate','review.gate','rg')]
 
@@ -372,7 +389,7 @@ def head(L, title, desc, key):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">{e(T[L]["skip"])}</a>
@@ -380,22 +397,35 @@ def head(L, title, desc, key):
 
 def header(L, key):
     t = T[L]
-    keys = ['home'] + ORDER
-    links = ''.join(f'<a href="{url(k,L)}"{" aria-current=\"page\"" if k==key else ""}>{e(n)}</a>' for k, n in zip(keys, t['nav']))
-    dlinks = ''.join(f'<a class="d-link" href="{url(k,L)}"{" aria-current=\"page\"" if k==key else ""}>{e(n)}</a>' for k, n in zip(keys+['contact'], t['nav']+[t['contact']]))
-    other = 'en' if L == 'sr' else 'sr'
+    cur = lambda k: ' aria-current="page"' if k == key else ''
+    home = url('home', L)
+    mega = ''.join(f'''<a class="mega__item" href="{url(k,L)}"{cur(k)} style="--c:{DIV[k]["acc"]}"><span class="mega__mark" style="background:{DIV[k]["bg"]}">{mark(DIV[k]["c1"], DIV[k]["c2"])}</span>
+<span class="mega__txt"><b>{e(D[k][L]["name"])}</b><span>{e(D[k][L]["tag"])}</span></span><span class="pill" style="--div:{DIV[k]["acc"]}">{e(t["status"][D[k][L]["status"]])}</span></a>''' for k in ORDER)
+    div_active = ' is-active' if key in ORDER else ''
     sw_sr = url(key, 'sr') if key in PAGES else '/'
     sw_en = url(key, 'en') if key in PAGES else '/en/index.html'
     lang = (f'<div class="lang"><a href="{sw_sr}" hreflang="sr" lang="sr" aria-label="Srpski"{" aria-current=\"true\"" if L=="sr" else ""}>SR</a>'
             f'<a href="{sw_en}" hreflang="en" lang="en" aria-label="English"{" aria-current=\"true\"" if L=="en" else ""}>EN</a></div>')
+    dl = (f'<a class="d-link" href="{home}"{cur("home")}>{e(t["nav"][0])}</a>'
+          + f'<p class="d-label">{e(t["m_div"])}</p>'
+          + ''.join(f'<a class="d-sub" href="{url(k,L)}"{cur(k)}><span class="mega__mark" style="background:{DIV[k]["bg"]}">{mark(DIV[k]["c1"], DIV[k]["c2"])}</span>{e(D[k][L]["name"])}</a>' for k in ORDER)
+          + f'<a class="d-link" href="{home}#proizvodi">{e(t["m_prod"])}</a><a class="d-link" href="{home}#partneri">{e(t["m_part"])}</a>'
+          + f'<a class="d-link" href="{url("contact",L)}"{cur("contact")}>{e(t["contact"])}</a>')
+    chev = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     return f'''<header class="head"><div class="wrap head__in">
-<a class="brand" href="{url("home",L)}" aria-label="{e(t["home_label"])}">{mark()}<span>DCO <i>Group</i></span></a>
-<nav class="nav" aria-label="{"Glavna navigacija" if L=="sr" else "Main navigation"}">{links}</nav>
+<a class="brand" href="{home}" aria-label="{e(t["home_label"])}">{mark()}<span>DCO <i>Group</i></span></a>
+<nav class="nav" aria-label="{"Glavna navigacija" if L=="sr" else "Main navigation"}">
+<a href="{home}"{cur("home")}>{e(t["nav"][0])}</a>
+<div class="has-mega{div_active}"><button type="button" class="nav__btn" aria-expanded="false" aria-controls="mega">{e(t["m_div"])}{chev}</button>
+<div class="mega" id="mega"><div class="mega__grid">{mega}</div></div></div>
+<a href="{home}#proizvodi">{e(t["m_prod"])}</a><a href="{home}#partneri">{e(t["m_part"])}</a>
+<a href="{url("contact",L)}"{cur("contact")}>{e(t["contact"])}</a>
+</nav>
 {lang}
 <a class="btn" href="{url("contact",L)}">{e(t["book"])}</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">{e(t["menu"])}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h16M4 15h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-</div></header>
-<div class="drawer" id="drawer">{dlinks}{lang}</div>
+</div><div class="progress" aria-hidden="true"><i></i></div></header>
+<div class="drawer" id="drawer"><div class="drawer__in">{dl}</div>{lang}</div>
 '''
 
 def footer(L):
@@ -411,15 +441,17 @@ def footer(L):
 <div><h4>{e(t["products"])}</h4><ul><li><a href="{io}">ReviewGate</a></li><li><a href="{io}">WMS</a></li></ul></div>
 <div><h4>{e(t["contact"])}</h4><ul>
 <li><a href="mailto:{MAIL["info"]}">{MAIL["info"]}</a></li><li><a href="mailto:{MAIL["office"]}">{MAIL["office"]}</a></li>
-<li><a href="mailto:{MAIL["sales"]}">{MAIL["sales"]}</a></li><li><a href="https://www.instagram.com/dco_group" rel="noopener">Instagram @dco_group</a></li></ul></div>
+<li><a href="mailto:{MAIL["sales"]}">{MAIL["sales"]}</a></li></ul>
+<h4 style="margin-top:22px">{e(t["social"])}</h4><ul class="socials">{"".join(f'<li><a href="https://www.instagram.com/{h}" target="_blank" rel="noopener">@{h}</a></li>' for _, h, _k in IG[:4])}</ul></div>
 </div>
-<div class="foot__bottom"><span>{e(t["rights"])}</span><span>dco-group.com</span></div>
+<div class="foot__bottom"><span>{e(t["rights"])}</span><span class="foot__links"><a href="{url("privacy",L)}">{e(t["privacy"])}</a><a href="{url("contact",L)}">{e(t["contact"])}</a><span>dco-group.com</span></span></div>
 </div></footer>
+<a class="totop" href="#main" aria-label="{e(t["top"])}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/SplitText.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js" defer></script>
-<script src="/assets/site.js?v=3" defer></script>
+<script src="/assets/site.js?v=4" defer></script>
 </body>
 </html>
 '''
@@ -435,29 +467,26 @@ def count_attrs(v):
     frm = str(int(num) - 25) if len(num) == 4 else '0'
     return f'data-count="{num}" data-from="{frm}" data-suffix="{e(suf)}"'
 
-def rg_mock():
-    return '''<svg viewBox="0 0 360 220" aria-hidden="true" class="mock">
-<defs><linearGradient id="rgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2733"/><stop offset="1" stop-color="#1a1820"/></linearGradient></defs>
-<g class="mock-card"><rect x="28" y="34" width="190" height="120" rx="14" fill="url(#rgc)" stroke="rgba(243,233,216,.18)"/>
-<g transform="translate(46 52) scale(.42)">''' + RG_MARK.replace('<svg viewBox="22 22 88 88" aria-hidden="true">', '<g transform="translate(-22 -22)">').replace('</svg>', '</g>') + '''</g>
-<path d="M180 66a16 16 0 0 1 0 24M188 60a26 26 0 0 1 0 36M196 54a36 36 0 0 1 0 48" fill="none" stroke="#f4a62a" stroke-width="2.4" stroke-linecap="round" class="nfc"/>
-<rect x="46" y="124" width="70" height="7" rx="3.5" fill="rgba(243,233,216,.35)"/><rect x="46" y="136" width="46" height="6" rx="3" fill="rgba(243,233,216,.18)"/></g>
-<g class="mock-phone"><rect x="238" y="22" width="96" height="176" rx="18" fill="#100f14" stroke="rgba(243,233,216,.22)"/>
-<rect x="250" y="46" width="72" height="8" rx="4" fill="rgba(243,233,216,.3)"/>
-<g fill="#f4a62a" class="stars"><path d="M258 72l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M276 72l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M294 72l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M312 72l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g>
-<rect x="250" y="104" width="72" height="44" rx="8" fill="rgba(243,233,216,.07)"/><rect x="258" y="114" width="50" height="5" rx="2.5" fill="rgba(243,233,216,.25)"/><rect x="258" y="124" width="36" height="5" rx="2.5" fill="rgba(243,233,216,.15)"/>
-<rect x="250" y="160" width="72" height="24" rx="12" fill="#f4a62a"/></g></svg>'''
+def product_cards(L, h):
+    t = T[L]
+    rgw = RG_MARK.replace('aria-hidden="true">', 'aria-hidden="true" class="pc__wm">', 1)
+    rgb = RG_MARK
+    tags = lambda f: ''.join(f'<span>{e(x.strip())}</span>' for x in f.split(','))
+    (n1, s1, t1, f1), (n2, s2, t2, f2) = h['prods']
+    return f'''<div class="pcards">
+<article class="pc pc--rg">{rgw}
+<div class="pc__top"><span class="pc__badge" style="background:#F0EFEB">{rgb}</span><span class="pc__from">{e(h["p_from"])}</span><span class="pc__st">{e(t["status"][s1])}</span></div>
+<h3>{e(n1)}</h3><p>{e(t1)}</p><p class="pc__tags">{tags(f1)}</p></article>
+<article class="pc pc--wms"><span class="pc__glow"></span>
+<div class="pc__top"><span class="pc__badge" style="background:#0C1321;box-shadow:inset 0 0 0 1px rgba(134,159,225,.4)">{mark("#869FE1", "#2E56CB")}</span><span class="pc__from">{e(h["p_from"])}</span><span class="pc__st">{e(t["status"][s2])}</span></div>
+<h3>{e(n2)}</h3><p>{e(t2)}</p><p class="pc__tags">{tags(f2)}</p></article>
+</div>'''
 
-def wms_mock():
-    bars = ''.join(f'<rect class="bar" x="{40+j*38}" y="{170-hgt}" width="24" height="{hgt}" rx="5" fill="{col}"/>'
-                   for j, (hgt, col) in enumerate([(70,'#869FE1'),(110,'#869FE1'),(54,'#2E56CB'),(132,'#9DB2EC'),(92,'#869FE1'),(120,'#2E56CB'),(78,'#9DB2EC')]))
-    return f'''<svg viewBox="0 0 360 220" aria-hidden="true" class="mock"><rect x="16" y="18" width="328" height="186" rx="16" fill="#12101a" stroke="rgba(243,233,216,.14)"/>
-<rect x="34" y="34" width="90" height="8" rx="4" fill="rgba(243,233,216,.32)"/><rect x="254" y="32" width="72" height="14" rx="7" fill="rgba(134,159,225,.22)"/>
-<g stroke="rgba(243,233,216,.07)"><path d="M34 70H326M34 105H326M34 140H326M34 170H326"/></g>{bars}</svg>'''
+ARROW_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-# ----------------------------------------------------------------- home
 def home(L):
     t, h = T[L], HOME[L]
+    arrow = ARROW_SVG
     meta = ''.join(f'<span>{e(a)} <b>{e(b)}</b></span>' for a, b in h['meta'])
     pills = ''.join(f'<a class="hpill" href="{url(k,L)}" style="--c:{DIV[k]["acc"]}">{mark(DIV[k]["c1"], DIV[k]["c2"])}{e(D[k][L]["name"])}</a>' for k in ORDER)
     mq_items = ''.join(f'<span class="mq-item" style="--c:{DIV[k]["acc"]}">{mark(DIV[k]["c1"], DIV[k]["c2"])}<b>{e(D[k][L]["name"])}</b><i>{e(D[k][L]["short"])}</i></span>' for k in ORDER)
@@ -478,13 +507,7 @@ def home(L):
         faces += f'''<div class="panel-face{" is-on" if i==0 else ""}" style="--c1:{c["c1"]};--acc:{c["acc"]};background:radial-gradient(120% 90% at 70% 20%, {c["c1"]}55 0%, transparent 55%),radial-gradient(90% 80% at 10% 100%, {c["c2"]}22 0%, transparent 60%),{c["bg"]}">
 <span class="pbig">0{i+1}</span><span class="ring r1"></span><span class="ring r2"></span>{mark(c["c1"], c["c2"], label=d["name"])}
 <span class="pname">{e(d["name"])}<em>{e(d["tag"])}</em></span><span class="pnum pill" style="--div:{c["acc"]}">{e(t["status"][d["status"]])}</span></div>'''
-    prods = ''
-    for j, (name, st, text, facts) in enumerate(h['prods']):
-        art = rg_mock() if j == 0 else wms_mock()
-        tags = ''.join(f'<span>{e(x.strip())}</span>' for x in facts.split(','))
-        prods += f'''<article class="product pcard {"pcard--rg" if j==0 else "pcard--wms"}"><div class="pcard__art">{art}</div>
-<p class="meta">{e(h["p_from"])} <span class="pill" style="--div:{'#F4A62A' if j==0 else '#9DB2EC'}">{e(t["status"][st])}</span></p>
-<h3 class="h3">{e(name)}</h3><p class="body">{e(text)}</p><p class="tags">{tags}</p></article>'''
+    prods = product_cards(L, h)
     parts, logos = '', ''
     for img, name, where, what, rel, href, label in h['partners']:
         alt = e(name.split(" d.o.o.")[0].split(" –")[0])
@@ -497,25 +520,25 @@ def home(L):
     scol = ['#F4A62A', '#EE7F89', '#9DB2EC', '#B9D078']
     story = ''.join(f'<div class="tl" style="--c:{scol[j]}"><b {count_attrs(y)}>{e(y)}</b><h3>{e(a)}</h3><p>{e(b)}</p></div>' for j, (y, a, b) in enumerate(h['story']))
     mails = ''.join(f'<a href="mailto:{MAIL[m]}"><span class="k">{e(a)}</span><span class="v">{MAIL[m]}</span><span class="d">{e(d)}</span></a>' for a, m, d in h['mails'])
-    arrow = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    trust = ''.join(f'<a class="trust__lg" href="#partneri" style="background:{"#072322" if p[0]=="vippa" else "#fff"}"><img src="/assets/partners/{p[0]}.png" alt="{e(p[1].split(" d.o.o.")[0].split(" –")[0])}"></a>' for p in h['partners'])
     return head(L, h['title'], h['desc'], 'home') + header(L, 'home') + f'''<main id="main">
 <section class="hero"><div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="grid-bg" aria-hidden="true"></div>
 <div class="wrap hero__grid">
 <div>
-<div class="hero__meta" data-after>{meta}</div>
+<a class="ann" href="{url("io",L)}" data-after><span class="ann__tag">{"Novo" if L=="sr" else "New"}</span>{e(t["ann"])}{arrow}</a>
 <h1 class="display" data-split>{e(h["h1"])}</h1>
 <div class="hero__copy"><p class="lede" data-after>{e(h["lede"])}</p>
-<div class="btns" data-after><a class="btn magnetic" href="#divizije">{e(h["cta1"])}{arrow}</a><a class="btn btn--line magnetic" href="{url("contact",L)}">{e(t["book"])}</a></div>
-<div class="hpills" data-after>{pills}</div></div>
+<div class="btns" data-after><a class="btn" href="#divizije">{e(h["cta1"])}{arrow}</a><a class="btn btn--line" href="{url("contact",L)}">{e(t["book"])}</a></div>
+<div class="trust" data-after><span>{e(t["partners_l"])}</span>{trust}</div></div>
 </div>
 <div class="mark-stage"><span class="orbit o1"></span><span class="orbit o2"></span>
 <span class="sat s1" style="background:{DIV["io"]["c1"]}"></span><span class="sat s2" style="background:{DIV["visual"]["c1"]}"></span><span class="sat s3" style="background:{DIV["fmcg"]["c1"]}"></span><span class="sat s4" style="background:{DIV["pharma"]["c1"]}"></span>
 {mark(label="DCO Group", attrs='data-mark')}</div>
-</div></section>
+<a class="scroll-cue" href="#vizija" aria-label="{e(t["scroll"])}"><span></span>{e(t["scroll"])}</a></div></section>
 
 {marquee}
 
-<section class="sec"><div class="wrap">
+<section class="sec" id="vizija"><div class="wrap">
 <div class="split">
 <div data-reveal>{kicker(h["v_k"], "#F4A62A")}<h2 class="h2">{e(h["v_h"])}</h2></div>
 <div data-reveal><p class="lede" style="margin-bottom:40px">{e(h["v_p"])}</p><dl class="principles">{pr}</dl></div>
@@ -528,13 +551,13 @@ def home(L):
 <div class="divs"><div class="divs__list">{blocks}</div><div class="divs__panel" aria-hidden="true">{faces}</div></div>
 </div></section>
 
-<section class="sec sec--alt sec--glow"><div class="wrap">
+<section class="sec sec--alt sec--glow" id="proizvodi"><div class="wrap">
 <div class="sec-head" data-reveal><div>{kicker(h["p_k"], "#F4A62A")}<h2 class="h2">{e(h["p_h"])}</h2></div><p class="body">{e(h["p_p"])}</p></div>
-<div class="products cards2">{prods}</div>
+{prods}
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="sec-head" data-reveal><div>{kicker(h["pa_k"], "#B9D078")}<h2 class="h2">{e(h["pa_h"])}</h2></div><p class="body">{e(h["pa_p"])}</p></div>
+<div class="sec-head" data-reveal id="partneri"><div>{kicker(h["pa_k"], "#B9D078")}<h2 class="h2">{e(h["pa_h"])}</h2></div><p class="body">{e(h["pa_p"])}</p></div>
 </div>{logo_mq}<div class="wrap" style="margin-top:clamp(40px,5vw,70px)">
 <div class="partners">{parts}</div>
 </div></section>
@@ -546,7 +569,7 @@ def home(L):
 
 <section class="sec sec--contact"><div class="aura aura--soft" aria-hidden="true"><i class="a1"></i><i class="a3"></i></div><div class="wrap" style="position:relative">
 <div class="sec-head" data-reveal><div><h2 class="display" style="font-size:clamp(48px,7vw,104px)">{e(h["c_h"])}</h2><p class="lede" style="margin-top:20px">{e(h["c_p"])}</p></div>
-<p><a class="btn magnetic" href="{url("contact",L)}">{e(h["c_all"])}{arrow}</a></p></div>
+<p><a class="btn" href="{url("contact",L)}">{e(h["c_all"])}{arrow}</a></p></div>
 <div class="mails">{mails}</div>
 <p class="small" style="margin-top:28px">{e(t["seats"])}: {e(t["bg"])}; {e(t["doboj"])}</p>
 </div></section>
@@ -618,8 +641,8 @@ def division(k, L):
     extra = ''
     if k == 'io':
         h = HOME[L]
-        prods = ''.join(f'''<article class="product pcard"><div class="pcard__art">{rg_mock() if j==0 else wms_mock()}</div><p class="meta">{e(h["p_from"])} <span class="pill" style="--div:{'#F4A62A' if j==0 else '#9DB2EC'}">{e(t["status"][st])}</span></p><h3 class="h3">{e(n)}</h3><p class="body">{e(tx)}</p><p class="tags">{''.join(f'<span>{e(x.strip())}</span>' for x in f.split(','))}</p></article>''' for j, (n, st, tx, f) in enumerate(h['prods']))
-        extra += f'''<section class="sec sec--alt"><div class="wrap"><div class="sec-head"><div>{kicker(h["p_k"])}<h2 class="h2">{e(h["p_h"])}</h2></div></div><div class="products cards2">{prods}</div></div></section>'''
+        prods = product_cards(L, h)
+        extra += f'''<section class="sec sec--alt"><div class="wrap"><div class="sec-head"><div>{kicker(h["p_k"])}<h2 class="h2">{e(h["p_h"])}</h2></div></div>{prods}</div></section>'''
     if 'ref' in d:
         r = d['ref']
         chips = ', '.join(r['chips'])
@@ -687,6 +710,7 @@ def division(k, L):
 # ----------------------------------------------------------------- contact
 def contact(L):
     t, cc, h = T[L], CONTACT[L], HOME[L]
+    F = FORM[L]
     mails = ''.join(f'<a href="mailto:{MAIL[m]}"><span class="k">{e(a)}</span><span class="v">{MAIL[m]}</span><span class="d">{e(d)}</span></a>' for a, m, d in h['mails'])
     cities = ''.join(f'<article class="city"><span class="c">{e(a)}</span><h3>{e(b)}</h3><p>{e(cx)}</p></article>' for a, b, cx in cc['cities'])
     ig = ''
@@ -700,10 +724,43 @@ def contact(L):
         ig += f'<a href="https://www.instagram.com/{handle}" target="_blank" rel="noopener">{av}<span><b>{e(name)}</b><span>@{handle}</span></span></a>'
     return head(L, cc['title'], cc['desc'], 'contact') + header(L, 'contact') + f'''<main id="main">
 <section class="phero"><div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="grid-bg" aria-hidden="true"></div><div class="wrap" style="position:relative">{kicker(t["contact"], "#F4A62A")}<h1 class="display" data-split>{e(cc["h1"])}</h1><p class="lede" data-after>{e(cc["lede"])}</p></div></section>
-<section style="padding-bottom:clamp(70px,9vw,130px)"><div class="wrap"><div class="mails">{mails}</div></div></section>
+<section style="padding-bottom:clamp(70px,9vw,130px)"><div class="wrap contact-grid">
+<div><div class="mails mails--stack">{mails}</div></div>
+<form class="cform" id="cform" novalidate data-ok="{e(F["ok"])}">
+<h2 class="h3" style="margin-bottom:6px">{e(F["h"])}</h2><p class="small" style="margin-bottom:22px">{e(F["note"])}</p>
+<div class="frow"><label class="field"><span>{e(F["name"])}</span><input name="name" autocomplete="name" required></label>
+<label class="field"><span>{e(F["mail"])}</span><input name="email" type="email" autocomplete="email" required></label></div>
+<label class="field"><span>{e(F["topic"])}</span><select name="to">{"".join(f'<option value="{MAIL[m]}">{e(a)}</option>' for a, m, _ in h["mails"])}</select></label>
+<label class="field"><span>{e(F["msg"])}</span><textarea name="msg" rows="5" required></textarea></label>
+<p class="ferr" role="alert" hidden>{e(F["err"])}</p>
+<button class="btn" type="submit">{e(F["send"])}{ARROW_SVG}</button><p class="fstatus small" role="status"></p>
+</form></div></section>
 <section class="sec sec--alt"><div class="wrap"><div class="sec-head"><div>{kicker(cc["seats_k"])}<h2 class="h2">{e(cc["seats_h"])}</h2></div></div><div class="cities">{cities}</div></div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><div>{kicker(cc["ig_k"])}<h2 class="h2">{e(cc["ig_h"])}</h2></div></div><div class="ig">{ig}</div></div></section>
 </main>
+''' + footer(L)
+
+PRIV = {
+ 'sr': dict(title='Politika privatnosti — DCO Group', h1='Politika privatnosti', upd='Poslednja izmena: decembar 2026.',
+   secs=[('Ko smo','Sajt dco-group.vercel.app vodi DCO Group, sa sedištima u Beogradu (Srbija) i Doboju (BiH). Za sva pitanja o privatnosti pišite na dcogroup.info@gmail.com.'),
+         ('Koje podatke prikupljamo','Sajt ne koristi kolačiće za praćenje ni analitiku i ne traži registraciju. Forma na stranici Kontakt ne šalje podatke na naš server: otvara vaš program za e-poštu sa popunjenom porukom. Podatke vidimo tek kada nam poruku pošaljete.'),
+         ('Kako koristimo vaše poruke','Podatke iz poruke koristimo samo da vam odgovorimo i da vodimo dogovor o saradnji. Ne prodajemo ih i ne delimo ih sa trećim licima radi marketinga.'),
+         ('Spoljne usluge','Sajt je hostovan na platformi Vercel. Fontovi se učitavaju sa Google Fonts, a biblioteke za animacije sa jsDelivr. Ove usluge tehnički vide vašu IP adresu kada otvorite sajt, prema svojim pravilima privatnosti.'),
+         ('Vaša prava','Možete tražiti uvid u podatke koje imamo o vama, njihovu izmenu ili brisanje. Pišite na dcogroup.info@gmail.com i odgovorićemo u najkraćem roku.')]),
+ 'en': dict(title='Privacy policy — DCO Group', h1='Privacy policy', upd='Last updated: December 2026.',
+   secs=[('Who we are','The website dco-group.vercel.app is run by DCO Group, with offices in Belgrade (Serbia) and Doboj (Bosnia and Herzegovina). For any privacy question, write to dcogroup.info@gmail.com.'),
+         ('What we collect','The site uses no tracking cookies or analytics and asks for no registration. The form on the Contact page does not send data to our server: it opens your email app with the message filled in. We only see your details once you send us the message.'),
+         ('How we use your messages','We use what you send us only to reply and to arrange working together. We do not sell it or share it with third parties for marketing.'),
+         ('Outside services','The site is hosted on Vercel. Fonts load from Google Fonts and animation libraries from jsDelivr. These services technically see your IP address when you open the site, under their own privacy policies.'),
+         ('Your rights','You can ask to see, correct or delete the data we hold about you. Write to dcogroup.info@gmail.com and we will reply as soon as we can.')]),
+}
+
+def privacy(L):
+    t, P = T[L], PRIV[L]
+    secs = ''.join(f'<section class="legal__sec"><h2 class="h3">{e(a)}</h2><p class="body">{e(b)}</p></section>' for a, b in P['secs'])
+    return head(L, P['title'], P['title'], 'privacy') + header(L, 'privacy') + f'''<main id="main">
+<section class="phero"><div class="wrap">{kicker(t["legal"], "#F4A62A")}<h1 class="display" data-split>{e(P["h1"])}</h1><p class="small" style="margin-top:18px" data-after>{e(P["upd"])}</p></div></section>
+<section style="padding-bottom:clamp(80px,10vw,140px)"><div class="wrap legal">{secs}</div></section></main>
 ''' + footer(L)
 
 def notfound():
@@ -730,5 +787,11 @@ if __name__ == '__main__':
         for k in ORDER:
             write(PAGES[k][0 if L=='sr' else 1], division(k, L))
     write('/404.html', notfound())
+    for L in ('sr', 'en'):
+        write(PAGES['privacy'][0 if L=='sr' else 1], privacy(L))
+    base = 'https://dco-group.vercel.app'
+    urls = ''.join(f'<url><loc>{base}{url(k, L)}</loc></url>' for k in PAGES for L in ('sr', 'en'))
+    write('/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    write('/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
     n = sum(len(f) for _, _, f in os.walk(OUT))
     print('built', n, 'files')
