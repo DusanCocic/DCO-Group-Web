@@ -134,5 +134,96 @@
     gsap.to(art, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.dhero', start: 'top top', end: 'bottom top', scrub: true } });
   }
 
+  /* =============================================================== v3: life */
+  /* counters: numbers roll up digit by digit when they come into view */
+  gsap.utils.toArray('[data-count]').forEach(function (el) {
+    var to = +el.dataset.count, from = +(el.dataset.from || 0), suf = el.dataset.suffix || '';
+    var o = { v: from };
+    el.textContent = from + suf;
+    gsap.to(o, {
+      v: to, duration: to > 1000 ? 1.6 : 2, ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      onUpdate: function () { el.textContent = Math.round(o.v) + suf; }
+    });
+  });
+
+  /* aura: soft colour fields drift slowly */
+  gsap.utils.toArray('.aura i').forEach(function (b, i) {
+    gsap.to(b, { xPercent: gsap.utils.random(-25, 25), yPercent: gsap.utils.random(-20, 20), scale: gsap.utils.random(.85, 1.2),
+      duration: gsap.utils.random(7, 12), repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * .4 });
+  });
+
+  /* orbits and rings turn */
+  gsap.to('.orbit.o1', { rotate: 360, duration: 60, repeat: -1, ease: 'none' });
+  gsap.to('.orbit.o2, .ring.r2', { rotate: -360, duration: 80, repeat: -1, ease: 'none' });
+  var sats = gsap.utils.toArray('.sat');
+  sats.forEach(function (s, i) {
+    gsap.to(s, { y: i % 2 ? 14 : -14, x: i % 2 ? -8 : 8, duration: 2.4 + i * .4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  });
+  if (sats.length) intro.from(sats, { scale: 0, opacity: 0, duration: .8, stagger: .1, ease: 'back.out(2)' }, 1.2);
+  var hp = document.querySelectorAll('.hpill');
+  if (hp.length) intro.from(hp, { y: 16, opacity: 0, duration: .7, stagger: .06, ease: 'power3.out' }, 1);
+
+  /* section heads and groups rise in */
+  gsap.utils.toArray('[data-reveal]').forEach(function (el) {
+    gsap.from(el, { y: 40, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+  });
+  ['.figures > div', '.principles > div', '.pcard', '.pcard2', '.tl', '.grid4 > div', '.row', '.mails a', '.city', '.ig a', '.prod2', '.facts > div']
+    .forEach(function (sel) {
+      var els = gsap.utils.toArray(sel);
+      if (!els.length) return;
+      gsap.set(els, { y: 34, opacity: 0 });
+      ST.batch(els, { start: 'top 90%', once: true, onEnter: function (b) {
+        gsap.to(b, { y: 0, opacity: 1, duration: .9, stagger: .09, ease: 'power3.out', clearProps: 'transform,opacity' });
+      } });
+    });
+
+  /* product mock-ups come alive */
+  gsap.utils.toArray('.pcard--wms .bar, .pcard .bar').forEach(function (b, i) {
+    gsap.from(b, { scaleY: 0, transformOrigin: '50% 100%', duration: 1, delay: i * .07, ease: 'power3.out',
+      scrollTrigger: { trigger: b.closest('svg'), start: 'top 85%', once: true } });
+  });
+  gsap.utils.toArray('.nfc').forEach(function (n) {
+    gsap.fromTo(n, { opacity: .25 }, { opacity: 1, duration: 1.1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  });
+  gsap.utils.toArray('.stars path').forEach(function (s, i) {
+    gsap.from(s, { scale: 0, transformOrigin: 'center', duration: .5, delay: .2 + i * .12, ease: 'back.out(3)',
+      scrollTrigger: { trigger: s.closest('svg'), start: 'top 85%', once: true } });
+  });
+  gsap.utils.toArray('.mock-card').forEach(function (c) {
+    gsap.to(c, { y: -6, rotate: -1.5, transformOrigin: 'center', duration: 3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  });
+
+  /* panel mark breathes a little */
+  gsap.utils.toArray('.panel-face svg, .dhero__art svg').forEach(function (s) {
+    gsap.to(s, { y: -10, duration: 3.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  });
+
+  /* magnetic buttons + cursor glow (pointer devices only) */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    gsap.utils.toArray('.magnetic, .head .btn').forEach(function (b) {
+      var xTo = gsap.quickTo(b, 'x', { duration: .5, ease: 'power3' }), yTo = gsap.quickTo(b, 'y', { duration: .5, ease: 'power3' });
+      b.addEventListener('mousemove', function (e) {
+        var r = b.getBoundingClientRect();
+        xTo((e.clientX - r.left - r.width / 2) * .28); yTo((e.clientY - r.top - r.height / 2) * .35);
+      });
+      b.addEventListener('mouseleave', function () { xTo(0); yTo(0); });
+    });
+    var glow = document.createElement('div');
+    glow.className = 'cursor-glow'; document.body.appendChild(glow);
+    var gx = gsap.quickTo(glow, 'x', { duration: .8, ease: 'power3' }), gy = gsap.quickTo(glow, 'y', { duration: .8, ease: 'power3' });
+    window.addEventListener('mousemove', function (e) { document.body.classList.add('has-cursor'); gx(e.clientX); gy(e.clientY); });
+    document.addEventListener('mouseleave', function () { document.body.classList.remove('has-cursor'); });
+
+    /* cards tilt toward the pointer */
+    gsap.utils.toArray('.pcard, .dhero__art, .divs__panel').forEach(function (c) {
+      c.addEventListener('mousemove', function (e) {
+        var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+        gsap.to(c, { rotateY: px * 6, rotateX: -py * 6, transformPerspective: 900, duration: .6, ease: 'power3.out' });
+      });
+      c.addEventListener('mouseleave', function () { gsap.to(c, { rotateX: 0, rotateY: 0, duration: .8, ease: 'power3.out' }); });
+    });
+  }
+
   window.addEventListener('load', function () { ST.refresh(); });
 })();
