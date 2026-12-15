@@ -454,7 +454,7 @@ def home(L):
 <h3 class="h3">{e(name)}</h3><p class="body">{e(text)}</p><p class="facts">{e(facts)}</p></article>'''
     parts = ''
     for img, name, where, what, rel, href, label in h['partners']:
-        parts += f'''<article class="partner"><div class="plate plate--word"><span>{e(name.split(" d.o.o.")[0].split(" –")[0])}</span></div>
+        parts += f'''<article class="partner"><div class="plate" style="background:{'#072322' if img=='vippa' else '#fff'}"><img src="/assets/partners/{img}.png" alt="{e(name.split(" d.o.o.")[0].split(" –")[0])}" loading="lazy"></div>
 <h3>{e(name)}</h3><p class="where">{e(where)}</p><p>{e(what)}</p><p class="rel">{e(rel)}</p>
 <a class="link" href="{href}" target="_blank" rel="noopener">{e(label)}</a></article>'''
     story = ''.join(f'<div class="tl"><b>{e(y)}</b><h3>{e(a)}</h3><p>{e(b)}</p></div>' for y, a, b in h['story'])
@@ -581,7 +581,7 @@ def division(k, L):
         chips = ', '.join(r['chips'])
         extra += f'''<section class="sec sec--alt"><div class="wrap showcase">
 <div>{kicker(r["k"])}<h2 class="h2">{e(r["h"])}</h2>
-<div class="partner" style="margin:28px 0 0"><div class="plate plate--word" style="max-width:220px;height:80px"><span>WJDIDO</span></div></div>
+<div class="partner" style="margin:28px 0 0"><div class="plate" style="max-width:240px;height:84px"><img src="/assets/partners/wjdido.png" alt="WJDIDO" loading="lazy"></div></div>
 <p class="small" style="margin:6px 0 14px">{e(r["partner"])}</p><p class="body">{e(r["text"])}</p>
 <p class="chips" style="margin-top:16px"><b>{e(chips)}</b></p>
 <p style="margin-top:18px"><a class="link" href="https://wjdido.com" target="_blank" rel="noopener">wjdido.com</a></p></div>
