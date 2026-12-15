@@ -520,6 +520,7 @@ def home(L):
     scol = ['#F4A62A', '#EE7F89', '#9DB2EC', '#B9D078']
     story = ''.join(f'<div class="tl" style="--c:{scol[j]}"><b {count_attrs(y)}>{e(y)}</b><h3>{e(a)}</h3><p>{e(b)}</p></div>' for j, (y, a, b) in enumerate(h['story']))
     mails = ''.join(f'<a href="mailto:{MAIL[m]}"><span class="k">{e(a)}</span><span class="v">{MAIL[m]}</span><span class="d">{e(d)}</span></a>' for a, m, d in h['mails'])
+    talk_rows = ''.join(f'<a class="talk__row" href="mailto:{MAIL[m]}"><span>{e(a)}</span><b>{MAIL[m]}</b></a>' for a, m, d in h['mails'])
     trust = ''.join(f'<a class="trust__lg" href="#partneri" style="background:{"#072322" if p[0]=="vippa" else "#fff"}"><img src="/assets/partners/{p[0]}.png" alt="{e(p[1].split(" d.o.o.")[0].split(" –")[0])}"></a>' for p in h['partners'])
     return head(L, h['title'], h['desc'], 'home') + header(L, 'home') + f'''<main id="main">
 <section class="hero"><div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="grid-bg" aria-hidden="true"></div>
@@ -532,7 +533,7 @@ def home(L):
 <div class="trust" data-after><span>{e(t["partners_l"])}</span>{trust}</div></div>
 </div>
 <div class="mark-stage"><span class="orbit o1"></span><span class="orbit o2"></span>
-<span class="sat s1" style="background:{DIV["io"]["c1"]}"></span><span class="sat s2" style="background:{DIV["visual"]["c1"]}"></span><span class="sat s3" style="background:{DIV["fmcg"]["c1"]}"></span><span class="sat s4" style="background:{DIV["pharma"]["c1"]}"></span>
+{"".join(f'<a class="sat s{j+1}" href="{url(k,L)}" style="--c:{DIV[k]["acc"]}" aria-label="{e(D[k][L]["name"])}"><i></i><em>{e(D[k][L]["name"])}</em></a>' for j, k in enumerate(ORDER))}
 {mark(label="DCO Group", attrs='data-mark')}</div>
 <a class="scroll-cue" href="#vizija" aria-label="{e(t["scroll"])}"><span></span>{e(t["scroll"])}</a></div></section>
 
@@ -567,12 +568,14 @@ def home(L):
 <div class="timeline"><div class="timeline__rail"><div class="timeline__fill"></div></div>{story}</div>
 </div></section>
 
-<section class="sec sec--contact"><div class="aura aura--soft" aria-hidden="true"><i class="a1"></i><i class="a3"></i></div><div class="wrap" style="position:relative">
-<div class="sec-head" data-reveal><div><h2 class="display" style="font-size:clamp(48px,7vw,104px)">{e(h["c_h"])}</h2><p class="lede" style="margin-top:20px">{e(h["c_p"])}</p></div>
-<p><a class="btn" href="{url("contact",L)}">{e(h["c_all"])}{arrow}</a></p></div>
-<div class="mails">{mails}</div>
-<p class="small" style="margin-top:28px">{e(t["seats"])}: {e(t["bg"])}; {e(t["doboj"])}</p>
-</div></section>
+<section class="sec" id="kontakt"><div class="wrap">
+<div class="talk" data-reveal>
+<span class="talk__mark" aria-hidden="true">{mark("#1A1420", "#1A1420")}</span>
+<div class="talk__l"><p class="talk__k">{e(t["contact"])}</p><h2 class="talk__h">{e(h["c_h"])}</h2><p class="talk__p">{e(h["c_p"])}</p>
+<a class="btn btn--dark" href="{url("contact",L)}">{e(h["c_all"])}{arrow}</a></div>
+<div class="talk__r">{talk_rows}
+<div class="talk__row talk__row--seat"><span>{e(t["seats"])}</span><b>{e(t["bg"])}</b><b>{e(t["doboj"])}</b></div></div>
+</div></div></section>
 </main>
 ''' + footer(L)
 
@@ -681,7 +684,7 @@ def division(k, L):
 <h1 class="display" data-split>{e(d["name"])}</h1>
 <p class="tagline" data-after>{e(d["tag"])}</p>
 <p class="lede" data-after>{e(d["intro"])}</p>
-<div class="btns" data-after><a class="btn" style="color:{c["on"]}" href="mailto:{mail}">{e(t["send"])}</a><a class="btn btn--line" href="{url("home",L)}#divizije">{e(t["all_div"])}</a></div>
+<div class="btns" data-after><a class="btn" href="mailto:{mail}">{e(t["send"])}</a><a class="btn btn--line" href="{url("home",L)}#divizije">{e(t["all_div"])}</a></div>
 </div>
 <div class="dhero__art" style="--c1:{c["c1"]};background:radial-gradient(110% 80% at 70% 15%, {c["c1"]}66 0%, transparent 55%),radial-gradient(80% 70% at 0% 100%, {c["acc"]}33 0%, transparent 60%),{c["bg"]}"><span class="ring r1"></span><span class="ring r2"></span><span class="pbig">0{i+1}</span>{mark(c["c1"], c["c2"], label=d["name"])}</div></div>
 <p class="dhero__facts"><span>{e(t["st_label"])}<span class="pill" style="--div:{c["acc"]};margin-left:10px">{e(t["status"][d["status"]])}</span></span><span>{"Divizija" if L=="sr" else "Division"}<b>{i+1} / 5</b></span><span>{"Kontakt" if L=="sr" else "Contact"}<b>{mail}</b></span></p>
@@ -700,7 +703,7 @@ def division(k, L):
 
 <section style="padding-bottom:clamp(60px,8vw,110px)"><div class="wrap">
 <div class="cta" style="background:{c["bg"]}"><div><h2 class="h2">{e(d["cta"])}</h2><p>{e(t["reply"])}</p></div>
-<p><a class="btn" style="color:{c["on"]}" href="mailto:{mail}">{mail}</a></p></div>
+<p><a class="btn" href="mailto:{mail}">{mail}</a></p></div>
 <nav class="pn" aria-label="{"Divizije" if L=="sr" else "Divisions"}"><a href="{url(prev_k,L)}"><span>{e(t["prev"])}</span><b>{e(D[prev_k][L]["name"])}</b></a>
 <a href="{url(next_k,L)}"><span>{e(t["next"])}</span><b>{e(D[next_k][L]["name"])}</b></a></nav>
 </div></section>

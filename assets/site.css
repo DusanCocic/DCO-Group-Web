@@ -600,3 +600,45 @@ body{line-height:1.65}
 .hero__copy{gap:24px;margin-top:clamp(22px,2.6vw,34px)}
 .mark-stage{max-width:400px}
 @media (max-width:860px){.mark-stage{max-width:160px}}
+
+/* =================================================================== v5 */
+/* colour roles: amber = action (every main button), division colours = identity, dark base = calm and premium */
+.btn{background:var(--amber);color:#1a1420}
+.btn--line{background:transparent;color:var(--cream)}
+.btn--div{background:var(--div);color:#14121a}
+.btn--dark{background:#1a1420;color:var(--cream)}
+.btn--dark:hover{background:#2a2230}
+
+/* Let's talk: the amber block from the earlier site */
+.talk{position:relative;overflow:hidden;border-radius:clamp(22px,2.6vw,34px);background:linear-gradient(140deg,#f7b445 0%,#f4a62a 45%,#e8921a 100%);color:#1a1420;
+  padding:clamp(30px,5.5vw,78px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:end;box-shadow:0 40px 90px rgba(244,166,42,.18)}
+.talk__mark{position:absolute;right:-6%;top:-18%;width:46%;opacity:.09;pointer-events:none}
+.talk__mark svg{width:100%;height:auto}
+.talk > div{position:relative}
+.talk__l{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.talk__k{font-size:15px;font-weight:600;color:#3a2a0c;display:inline-flex;align-items:center;gap:10px}
+.talk__k::before{content:"";width:28px;height:2px;background:#1a1420}
+.talk__h{font-variation-settings:"wdth" 118;font-weight:600;font-size:clamp(46px,6.4vw,96px);line-height:.95;letter-spacing:-.04em;color:#1a1420}
+.talk__p{font-size:clamp(17px,1.5vw,20px);color:#3a2a0c;max-width:24em}
+.talk__row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;padding:18px 0;border-top:1px solid rgba(26,20,32,.28);color:#1a1420;text-decoration:none;transition:padding-left .4s var(--ease)}
+a.talk__row:hover{padding-left:10px}
+.talk__row span{font-size:14.5px;color:#3a2a0c}
+.talk__row b{font-size:clamp(16px,1.4vw,19px);font-weight:600;overflow-wrap:anywhere}
+.talk__row--seat{flex-direction:column;align-items:flex-start;gap:4px;padding-bottom:0}
+@media (max-width:860px){.talk{grid-template-columns:1fr}}
+
+/* dots around the mark: one per division, with its name on hover */
+.sat{width:16px;height:16px;background:none!important;box-shadow:none;display:grid;place-items:center;text-decoration:none;z-index:4}
+.sat i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent);transition:transform .3s var(--ease)}
+.sat em{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);white-space:nowrap;font-style:normal;font-size:13px;font-weight:500;color:var(--paper);background:#24212b;padding:5px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line-2);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.sat:hover i,.sat:focus-visible i{transform:scale(1.35)}
+.sat:hover em,.sat:focus-visible em{opacity:1;transform:translate(-50%,0)}
+.sat.s1{top:1%;left:50%;right:auto;bottom:auto}
+.sat.s2{top:33%;left:auto;right:-1%;bottom:auto}
+.sat.s3{top:auto;bottom:6%;right:17%;left:auto}
+.sat.s4{top:auto;bottom:6%;left:17%;right:auto}
+.sat.s5{top:33%;left:-1%;right:auto;bottom:auto}
+@media (max-width:860px){.sat i{width:10px;height:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}.sat em{display:none}}
+.talk{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.talk__h{font-size:clamp(40px,4.6vw,68px);overflow-wrap:anywhere}
+@media (max-width:860px){.talk{grid-template-columns:1fr}}
