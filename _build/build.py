@@ -526,7 +526,7 @@ def home(L):
 <section class="hero"><div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="grid-bg" aria-hidden="true"></div>
 <div class="wrap hero__grid">
 <div>
-<a class="ann" href="{url("io",L)}" data-after><span class="ann__tag">{"Novo" if L=="sr" else "New"}</span>{e(t["ann"])}{arrow}</a>
+<a class="ann" href="{url("io",L)}" data-after><span class="ann__tag">{"Novo" if L=="sr" else "New"}</span><span>{e(t["ann"].split(" preko ")[0].split(" through ")[0])}<span class="ann__more"> {e(t["ann"][len(t["ann"].split(" preko ")[0].split(" through ")[0])+1:])}</span></span>{arrow}</a>
 <h1 class="display" data-split>{e(h["h1"])}</h1>
 <div class="hero__copy"><p class="lede" data-after>{e(h["lede"])}</p>
 <div class="btns" data-after><a class="btn" href="#divizije">{e(h["cta1"])}{arrow}</a><a class="btn btn--line" href="{url("contact",L)}">{e(t["book"])}</a></div>

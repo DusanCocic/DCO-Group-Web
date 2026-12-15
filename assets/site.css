@@ -642,3 +642,126 @@ a.talk__row:hover{padding-left:10px}
 .talk{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
 .talk__h{font-size:clamp(40px,4.6vw,68px);overflow-wrap:anywhere}
 @media (max-width:860px){.talk{grid-template-columns:1fr}}
+
+/* =================================================================== v6: phone layout */
+@media (max-width:860px){
+  :root{--gut:20px}
+  body{font-size:16px}
+  .sec{padding:72px 0}
+  .sec-head{margin-bottom:36px;gap:14px}
+  .h2{font-size:clamp(30px,8.4vw,40px);line-height:1.05}
+  .kicker{font-size:13.5px;padding:6px 12px 6px 10px;margin-bottom:16px}
+  .lede{font-size:17px}
+
+  /* hero: words first, the mark becomes a quiet backdrop */
+  .hero{padding-top:104px;padding-bottom:56px}
+  .hero__grid{display:block}
+  .mark-stage{position:absolute;right:-90px;top:70px;width:300px;max-width:none;opacity:.14;pointer-events:none;margin:0}
+  .mark-stage .orbit,.mark-stage .sat{display:none}
+  .hero > .wrap > div:first-child{position:relative;z-index:2}
+  .ann{font-size:13px;padding:6px 12px 6px 6px;border-radius:999px;align-items:center;margin-bottom:24px}
+  .ann__more{display:none}
+  .hero .display{font-size:clamp(40px,11.6vw,52px);line-height:1}
+  .hero__copy{gap:22px;margin-top:20px}
+  .btns{flex-direction:column;align-items:stretch}
+  .btns .btn{justify-content:center;width:100%}
+  .trust{gap:8px;padding-top:20px}
+  .trust > span{width:100%;margin:0 0 2px}
+  .trust__lg{height:38px;padding:0 10px}
+  .trust__lg img{height:17px}
+
+  .mq-track{gap:34px;padding:18px 17px}
+  .mq-item svg{width:26px;height:26px}
+  .mq-item b{font-size:20px}
+  .mq-item i{font-size:13px}
+
+  /* figures: clean 2x2 */
+  .figures{grid-template-columns:1fr 1fr;margin-top:48px;border-top:0;gap:0}
+  .figures > div,.figures > div:first-child{border-left:0;padding:22px 0 20px;border-top:1px solid var(--line)}
+  .figures > div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+  .figures > div::before,.figures > div:not(:first-child)::before{left:0}
+  .figures > div:nth-child(even)::before{left:16px}
+  .figures b{font-size:44px}
+  .figures span{font-size:14px;margin-top:8px}
+  .principles > div{padding:20px 0}
+
+  /* divisions: swipeable cards instead of a long list */
+  .divs__list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:4px var(--gut) 16px;scrollbar-width:none}
+  .divs__list::-webkit-scrollbar{display:none}
+  .div-block,.div-block:first-child{flex:0 0 84%;scroll-snap-align:start;min-height:0;border:0;border-radius:24px;padding:22px;gap:12px;
+    background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--div) 22%,transparent),transparent 60%),var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+  .div-block h3{font-size:30px}
+  .div-block .tag{font-size:16px}
+  .div-block .body{font-size:15.5px}
+  .div-block ul{display:none}
+  .div-block .mini{width:52px;height:52px;padding:10px;border-radius:14px}
+  .div-block .btn--div{width:100%;justify-content:center;min-height:46px}
+  .div-block > p:last-child{margin-top:auto!important}
+
+  /* products */
+  .pc{min-height:0;padding:24px;gap:12px}
+  .pc__top{gap:10px}
+  .pc__badge{width:44px;height:44px}
+  .pc__badge svg{width:24px;height:24px}
+  .pc__st{margin-left:0}
+  .pc__from{flex:1}
+  .pc h3{font-size:34px;margin-top:10px}
+  .pc p{font-size:16px}
+
+  /* partners: swipe */
+  .partners{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) 12px;scrollbar-width:none}
+  .partners::-webkit-scrollbar{display:none}
+  .partner{flex:0 0 82%;scroll-snap-align:start}
+  .marquee--logos{display:none}
+  .partner .plate{height:80px}
+
+  .tl b{font-size:40px}
+
+  /* talk block */
+  .talk{padding:28px 22px;border-radius:24px;gap:22px}
+  .talk__h{font-size:40px}
+  .talk__row{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 0}
+  .talk .btn{width:100%;justify-content:center}
+  .talk__mark{width:70%;top:-10%;right:-20%}
+
+  /* footer: compact */
+  .foot{padding:48px 0 24px}
+  .foot__grid{grid-template-columns:1fr 1fr;gap:28px 18px}
+  .foot__grid > div:first-child,.foot__grid > div:last-child{grid-column:1/-1}
+  .foot li{margin-bottom:6px}
+  .foot li a,.foot li span{font-size:15px}
+  .socials{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .foot__bottom{flex-direction:column;align-items:flex-start;gap:10px;margin-top:36px}
+  .totop{right:14px;bottom:14px;width:44px;height:44px}
+
+  /* division pages */
+  .dhero{padding-top:100px;padding-bottom:48px}
+  .crumbs{margin-bottom:20px;font-size:14px}
+  .dhero__grid{gap:24px}
+  .dhero__art{max-width:none;width:100%;aspect-ratio:16/10;border-radius:24px;order:-1}
+  .dhero__art svg{width:34%}
+  .dhero__art .pbig{font-size:110px}
+  .dhero .display{font-size:clamp(40px,11vw,54px)}
+  .dhero .tagline{font-size:18px;margin-top:14px}
+  .dhero .btns{margin-top:26px}
+  .dhero__facts{flex-direction:column;gap:10px;margin-top:32px}
+  .facts > div{padding:14px 0}
+  .row{padding:20px 0}
+  .row:hover{padding-left:0;background:none}
+  .row .h3{font-size:21px}
+  .grid4{grid-template-columns:1fr;row-gap:28px}
+  .statement{font-size:28px}
+  .cta{padding:28px 22px;border-radius:24px}
+  .cta .btn{width:100%;justify-content:center;overflow-wrap:anywhere}
+  .showcase{gap:28px}
+  .prod2 .art{border-radius:18px}
+
+  /* contact page */
+  .phero{padding-top:104px;padding-bottom:36px}
+  .mails .v{font-size:19px}
+  .cform{padding:22px;border-radius:22px}
+  .cform .btn{width:100%;justify-content:center}
+  .city{min-height:170px;padding:24px;border-radius:20px}
+  .ig{grid-template-columns:1fr}
+}
+@media (max-width:380px){.hero .display{font-size:38px}.div-block,.div-block:first-child{flex-basis:88%}}
